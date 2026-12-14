@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Objection Buster - Trent Buckner</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #1f4e79; color: #fff; text-align: center; margin: 0; padding: 20px; }
+    .card { background: #fff; color: #2b2b2b; max-width: 600px; margin: 20px auto; padding: 25px; border-radius: 10px; }
+    h1 { margin-bottom: 5px; }
+    #objection { font-size: 22px; font-style: italic; margin: 20px 0; }
+    button.choice { display: block; width: 100%; margin: 10px 0; padding: 12px; font-size: 16px; border: 2px solid #1f4e79; background: #f4f1ea; border-radius: 6px; cursor: pointer; }
+    button.choice:hover { background: #dce7f2; }
+    .stats { display: flex; justify-content: space-around; font-weight: bold; margin-bottom: 10px; }
+    #timer { color: #c0392b; }
+    #feedback { min-height: 24px; font-weight: bold; }
+    #startBtn, #nextBtn { padding: 12px 25px; font-size: 16px; background: #c0392b; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    a { color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Objection Buster</h1>
+  <p>A customer throws an objection. Pick the best response before time runs out!</p>
+
+  <div class="card">
+    <div class="stats">
+      <span>Score: <span id="score">0</span></span>
+      <span>Streak: <span id="streak">0</span></span>
+      <span id="timer">10</span>
+    </div>
+    <div id="objection">Ready to close some deals?</div>
+    <div id="choices"></div>
+    <p id="feedback"></p>
+    <button id="startBtn" onclick="startGame()">Start Game</button>
+    <button id="nextBtn" onclick="nextRound()" style="display:none;">Next Customer</button>
+  </div>
+
+  <p><a href="passion.html">Back to my Sales page</a> | <a href="index.html">Home</a></p>
+
+  <script>
+    const rounds = [
+      { q: "It's too expensive.", a: ["Okay, I'll give you a discount.", "Compared to what? Let's look at what it costs you NOT to fix this.", "Everyone says that."], correct: 1 },
+      { q: "I need to think about it.", a: ["What specifically do you want to think through? Let's solve it now.", "Sure, I'll call you next month.", "You're wasting my time."], correct: 0 },
+      { q: "I need to talk to my spouse.", a: ["Can't you decide alone?", "Okay, bye.", "Great idea. What do you think they'll ask? Let's prep you."], correct: 2 },
+      { q: "We already use another company.", a: ["What do you like about them, and what would you change?", "They're terrible.", "Then never mind."], correct: 0 },
+      { q: "Now's not a good time.", a: ["When is? I'll just keep calling.", "Totally fair. Is it timing or priority? If it solved X, would it be a priority?", "No problem, goodbye."], correct: 1 },
+      { q: "Just send me some info.", a: ["Sure, what's your email?", "No.", "Happy to. So I send the right info, what matters most to you?"], correct: 2 }
+    ];
+    let order = [], index = 0, score = 0, streak = 0, timeLeft = 10, timerId;
+
+    function startGame() {
+      order = rounds.map((r, i) => i).sort(() => Math.random() - 0.5);
+      index = 0; score = 0; streak = 0;
+      update();
+      document.getElementById("startBtn").style.display = "none";
+      showRound();
+    }
+
+    function showRound() {
+      const r = rounds[order[index]];
+      document.getElementById("objection").textContent = '"' + r.q + '"';
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("nextBtn").style.display = "none";
+      const box = document.getElementById("choices");
+      box.innerHTML = "";
+      r.a.forEach((text, i) => {
+        const b = document.createElement("button");
+        b.className = "choice";
+        b.textContent = text;
+        b.onclick = () => answer(i);
+        box.appendChild(b);
+      });
+      timeLeft = 10;
+      document.getElementById("timer").textContent = timeLeft + "s";
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = timeLeft + "s";
+        if (timeLeft <= 0) answer(-1);
+      }, 1000);
+    }
+
+    function answer(i) {
+      clearInterval(timerId);
+      const r = rounds[order[index]];
+      document.querySelectorAll(".choice").forEach(b => b.disabled = true);
+      if (i === r.correct) {
+        streak++;
+        score += 100 + timeLeft * 10 + (streak - 1) * 50;
+        document.getElementById("feedback").textContent = "Deal closed! +" + (100 + timeLeft * 10 + (streak - 1) * 50);
+      } else {
+        streak = 0;
+        document.getElementById("feedback").textContent = i === -1 ? "Too slow, the customer walked." : "Lost the deal. Best answer: " + r.a[r.correct];
+      }
+      update();
+      index++;
+      if (index < order.length) {
+        document.getElementById("nextBtn").style.display = "inline-block";
+      } else {
+        document.getElementById("objection").textContent = "Game over! Final score: " + score;
+        document.getElementById("startBtn").textContent = "Play Again";
+        document.getElementById("startBtn").style.display = "inline-block";
+      }
+    }
+
+    function nextRound() { showRound(); }
+    function update() {
+      document.getElementById("score").textContent = score;
+      document.getElementById("streak").textContent = streak;
+    }
+  </script>
+</body>
+</html>
