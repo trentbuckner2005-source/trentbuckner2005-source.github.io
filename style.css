@@ -1,0 +1,40 @@
+body {
+  background-color: #f4f1ea;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #2b2b2b;
+  margin: 0;
+}
+
+h1, h2 {
+  color: #1f4e79;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.header-box {
+  background-color: #1f4e79;
+  color: white;
+  text-align: center;
+  padding: 30px;
+}
+
+.header-box h1 {
+  color: white;
+}
+
+.content-box {
+  background-color: white;
+  width: 80%;
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.footer-box {
+  text-align: center;
+  padding: 15px;
+  color: #555555;
+}
+
+a {
+  color: #c0392b;
+}
